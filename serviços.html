@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica de Viana - Patologias</title>
+    <style>
+        :root {
+            --verde-clinica: #2e7d32;
+            --branco: #ffffff;
+            --cinza-claro: #f4f4f4;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, var(--branco) 50%, var(--verde-clinica) 50%);
+            background-attachment: fixed;
+            color: #333;
+        }
+
+        /* Loader processamento */
+        #loader {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95);
+            z-index: 9999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .spinner {
+            width: 60px; height: 60px;
+            border: 6px solid #e2e8f0;
+            border-top: 6px solid var(--verde-clinica);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* Botão voltar */
+        #btn-voltar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: var(--verde-clinica);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        /* Menu de Opções */
+        .menu-opcoes {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        .dropdown {
+            background-color: var(--verde-clinica);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 24px;
+            box-shadow: 0 4px 8px rgba(206, 164, 164, 0.341);
+        }
+        .menu-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            background-color: white;
+            min-width: 160px;
+            box-shadow: 0 8px 16px rgba(244, 202, 202, 0.63);
+            border-radius: 5px;
+        }
+        .menu-content a {
+            color: rgb(176, 151, 151);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+        }
+        .menu-content a:hover { background-color: #ddd; }
+        .menu-opcoes:hover .menu-content { display: block; }
+
+        /* Título Principal */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--verde-clinica);
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Grid */
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            padding: 40px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .card-ambulancia, .card-laboratorio, .card-farmacia {
+            background: var(--branco);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .card-ambulancia:hover, .card-laboratorio:hover, .card-farmacia:hover { 
+            transform: translateY(-10px); 
+        }
+
+        .circulo-midia {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            overflow: hidden;
+            border: 5px solid var(--verde-clinica);
+            background-color: #11879f;
+        }
+        .circulo-midia img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Botão bonito */
+        .btn-opcoes {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, var(--verde-clinica), #1b5e20);
+            color: white;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+        .btn-opcoes:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-content h3 {
+            color: var(--verde-clinica);
+            margin-bottom: 15px;
+        }
+        .modal-content button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: var(--verde-clinica);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .btn-modal {
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 12px;
+            background: var(--verde-clinica);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Pesquisa farmácia */
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--verde-clinica);
+            border-radius: 10px;
+            margin-bottom: 15px;
+            outline: none;
+        }
+        .med-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        .med-item img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .btn-encomendar {
+            padding: 8px 15px;
+            background: var(--verde-clinica);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-left: auto;
+        }
+
+        /* Rodapé */
+        footer {
+            background: #3f4637;
+            color: white;
+            padding: 30px;
+            text-align: center;
+            margin-top: 50px;
+        }
+        .contatos a {
+            color: #fb4508;
+            text-decoration: none;
+            margin: 0 10px;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <p style="margin-top:15px; font-weight:700; color:var(--verde-clinica);">Processando...</p>
+    </div>
+
+    <button id="btn-voltar" onclick="processar(() => window.history.back())">← Voltar</button>
+
+    </div>
+
+    <header>
+        <h1>Clínica de Viana</h1>
+        <h2>Os Nossos Serviços</h2>
+        <p>Especialidades e Cuidados com Excelência</p>
+    </header>
+
+    <div class="container">
+        <div class="card-ambulancia">
+            <div class="circulo-midia">
+                <img src="C:/progeito/fotos/ambulacia.jpg" alt="ambulancia">
+            </div>
+            <h3>Ambulancia</h3>
+            <button class="btn-opcoes" onclick="processar(() => abrirModal('ambulancia'))">Opções</button>
+        </div>
+
+        <div class="card-laboratorio">
+            <div class="circulo-midia">
+                <img src="C:/progeito/fotos/laboratorio.jpeg" alt="laboratorio">
+            </div>
+            <h3>Laboratorio</h3>
+            <button class="btn-opcoes" onclick="processar(() => abrirModal('laboratorio'))">Opções</button>
+        </div>
+
+        <div class="card-farmacia">
+            <div class="circulo-midia">
+                <img src="C:/progeito/fotos/farmacia.jpg" alt="farmacia">
+            </div>
+            <h3>Farmacia</h3>
+            <button class="btn-opcoes" onclick="processar(() => abrirModal('farmacia'))">Opções</button>
+        </div>
+    </div>
+
+    <!-- Modal Ambulancia -->
+    <div id="modal-ambulancia" class="modal">
+        <div class="modal-content">
+            <h3>Ambulância</h3>
+            <div id="conteudo-ambulancia">
+                <button class="btn-modal" onclick="chamarAmbulancia()">1. Chamar Ambulância</button>
+                <button class="btn-modal" onclick="mostrarInfoAmbulancia()">2. Informações</button>
+            </div>
+            <button onclick="fecharModal('ambulancia')">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Modal Farmacia -->
+    <div id="modal-farmacia" class="modal">
+        <div class="modal-content">
+            <h3>Farmácia</h3>
+            <div id="conteudo-farmacia">
+                <p><strong>Horário:</strong> 08h - 20h<br>
+                <strong>Condições:</strong> Ambiente climatizado, farmacêutico 24h</p>
+                <button class="btn-modal" onclick="mostrarPesquisaRemedios()">Pesquisar Medicamentos disponivel na clinica fisica</button>
+            </div>
+            <button onclick="fecharModal('farmacia')">Fechar</button>
+        </div>
+    </div>
+
+    <!-- Modal Laboratorio -->
+    <div id="modal-laboratorio" class="modal">
+        <div class="modal-content">
+            <h3>Laboratório</h3>
+            <p><strong>Exames disponíveis:</strong></p>
+            <ul>
+                <li>Análises de Sangue Completa</li>
+                <li>Exame de Urina</li>
+                <li>Raio-X Digital</li>
+                <li>Ecografia Geral</li>
+                <li>Teste de Glicose</li>
+                <li>Teste COVID-19</li>
+            </ul>
+            <p><strong>Horário:</strong> 07h - 18h<br>
+            <strong>Resultado:</strong> 24h a 48h via WhatsApp</p>
+            <button onclick="fecharModal('laboratorio')">Fechar</button>
+        </div>
+    </div>
+
+    <footer>
+        <div class="contatos">
+            
+            <p>WhatsApp: <a href="https://wa.me/244942939656">+244 942939656</a></p>
+        </div>
+        
+    </footer>
+
+    <script>
+        // 100 remédios de exemplo
+        const medicamentos = [
+            "Paracetamol 500mg","Ibuprofeno 400mg","Amoxicilina 500mg","Omeprazol 20mg","Loratadina 10mg",
+            "Dipirona 500mg","Azitromicina 500mg","Losartan 50mg","Metformina 850mg","Atorvastatina 20mg",
+            "Cetirizina 10mg","Diclofenaco 50mg","Ranitidina 150mg","Simvastatina 20mg","Enalapril 10mg",
+            "Ciprofloxacino 500mg","Fluconazol 150mg","Hidroxizina 25mg","Metronidazol 500mg","Nimesulida 100mg",
+            "Prednisona 20mg","Salbutamol Spray","Insulina NPH","Captopril 25mg","Diazepam 5mg",
+            "Furosemida 40mg","Glibenclamida 5mg","Hidroclorotiazida 25mg","Levotiroxina 50mcg","Mebendazol 100mg",
+            "Neomicina Pomada","Oxacilina 500mg","Propranolol 40mg","Quetiapina 25mg","Rifampicina 300mg",
+            "Sulfametoxazol","Tramadol 50mg","Ursodiol 300mg","Verapamil 80mg","Warfarina 5mg",
+            "Xarelto 20mg","Yasmin","Zolpidem 10mg","Aspirina 100mg","Buscopan 10mg",
+            "Claritromicina 500mg","Doxiciclina 100mg","Espironolactona 25mg","Fexofenadina 120mg","Gentamicina",
+            "Hidrocortisona","Itraconazol 100mg","Ketoconazol Shampoo","Loperamida 2mg","Mirtazapina 30mg",
+            "Naproxeno 500mg","Ondansetrona 4mg","Pantoprazol 40mg","Quinina 300mg","Risperidona 2mg",
+            "Sertralina 50mg","Tadalafila 20mg","Ureia Creme 10%","Valtrex 500mg","Winstrol",
+            "Albendazol 400mg","Bromazepam 3mg","Clonazepam 2mg","Dexametasona 4mg","Eritromicina 500mg",
+            "Fentanil Adesivo","Gabapentina 300mg","Hidróxido Aluminio","Imipramina 25mg","Ketamina",
+            "Lamotrigina 50mg","Morfina 10mg","Nifedipina 20mg","Olanzapina 5mg","Paroxetina 20mg",
+            "Quetiapina 100mg","Ranitidina Xarope","Sildenafil 50mg","Tiamina B1","Urapidil 30mg",
+            "Valproato 500mg","Warfarina 2mg","Xilocaína Gel","Zinco 50mg","Aciclovir 200mg",
+            "Bisacodil 5mg","Carbamazepina 200mg","Dimeticona 40mg","Escitalopram 10mg","Fenitoína 100mg",
+            "Gliburida 5mg","Hidroxipropil","Isotretinoína 20mg","Ketotifeno","Lisinopril 20mg",
+            "Montelucast 10mg","Nifedipino Retard","Omeprazol IV","Prednisolona 5mg","Quinfamida 500mg"
+        ];
+
+        function processar(callback) {
+            document.getElementById('loader').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+                if(callback) callback();
+            }, 1200);
+        }
+
+        function abrirModal(tipo) {
+            document.getElementById('modal-' + tipo).style.display = 'flex';
+        }
+        function fecharModal(tipo) {
+            document.getElementById('modal-' + tipo).style.display = 'none';
+        }
+
+        function chamarAmbulancia() {
+            const endereco = prompt('Digite o seu endereço real e fixo para enviar a ambulância:');
+            if(endereco) {
+                alert('Ambulância a caminho!\nEndereço: ' + endereco + '\n mandaremos um planos de emergencia mais proximo o uma viatura mais proxima...');
+                fecharModal('ambulancia');
+            }
+        }
+
+        function mostrarInfoAmbulancia() {
+            document.getElementById('conteudo-ambulancia').innerHTML = `
+                <h4>Ambulâncias Disponíveis</h4>
+                <ul>
+                    <li><strong>AMB-001</strong> - UTI Móvel - Matrícula: LD-01-02 - Base: Vila de Viana</li>
+                    <li><strong>AMB-002</strong> - Suporte Básico - Matrícula: LD-03-01 - Base: Talatona</li>
+                    <li><strong>AMB-003</strong> - Neonatal - Matrícula: LD-23-45 - Base: Centro</li>
+                </ul>
+                <button class="btn-modal" onclick="voltarMenuAmbulancia()">Voltar</button>
+            `;
+        }
+
+        function voltarMenuAmbulancia() {
+            document.getElementById('conteudo-ambulancia').innerHTML = `
+                <button class="btn-modal" onclick="chamarAmbulancia()">1. Chamar Ambulância</button>
+                <button class="btn-modal" onclick="mostrarInfoAmbulancia()">2. Informações</button>
+            `;
+        }
+
+        function mostrarPesquisaRemedios() {
+            document.getElementById('conteudo-farmacia').innerHTML = `
+                <input type="text" class="search-box" id="searchMed" placeholder="Pesquisar remédio..." onkeyup="pesquisarRemedio()">
+                <div id="resultados-med"></div>
+                <button class="btn-modal" onclick="voltarMenuFarmacia()">Voltar</button>
+            `;
+        }
+
+        function pesquisarRemedio() {
+            const termo = document.getElementById('searchMed').value.toLowerCase();
+            const resultados = medicamentos.filter(m => m.toLowerCase().includes(termo)).slice(0, 20);
+            const div = document.getElementById('resultados-med');
+            
+            if(termo.length < 2) {
+                div.innerHTML = '';
+                return;
+            }
+            
+            if(resultados.length > 0) {
+                div.innerHTML = resultados.map(med => `
+                    <div class="med-item">
+                        <img src="https://via.placeholder.com/60x60?text=Med" alt="${med}">
+                        <div>
+                            <strong>${med}</strong><br>
+                            <small>Preço: ${Math.floor(Math.random() * 5000) + 500} Kz</small>
+                        </div>
+                        <button class="btn-encomendar" onclick="encomendar('${med}')">Encomendar</button>
+                    </div>
+                `).join('');
+            } else {
+                div.innerHTML = '<p style="text-align:center; color:red;">Este remédio não está disponível na nossa farmácia</p>';
+            }
+        }
+
+        function encomendar(med) {
+            alert('Remédio adicionado ao pedido!\n${med}\n\nPagamento será feito presencialmente na farmácia quando receber.');
+        }
+
+        function voltarMenuFarmacia() {
+            document.getElementById('conteudo-farmacia').innerHTML = `
+                <p><strong>Horário:</strong> 08h - 20h<br>
+                <strong>Condições:</strong> Ambiente climatizado, farmacêutico 24h</p>
+                <button class="btn-modal" onclick="mostrarPesquisaRemedios()">Pesquisar Medicamentos</button>
+            `;
+        }
+
+        window.onclick = function(event) {
+            if(event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+
+</body>
+</html>

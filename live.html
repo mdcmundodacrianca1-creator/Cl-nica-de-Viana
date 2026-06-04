@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Viana | Live Capture</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --verde: #2d6a4f;
+            --verde-claro: #dcfce7;
+            --preto: #0f172a;
+            --branco: #ffffff;
+            --vermelho: #e11d48;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #f1f5f9; color: var(--preto); display: flex; flex-direction: column; align-items: center; padding: 20px; }
+
+        #btn-voltar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: var(--verde);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+       .container { background: var(--branco); width: 100%; max-width: 500px; padding: 30px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border: 2px solid var(--verde); margin-top: 50px; }
+        h1 { color: var(--verde); text-align: center; margin-bottom: 20px; }
+
+       .input-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 700; margin-bottom: 5px; }
+        input { width: 100%; padding: 15px; border: 2px solid #cbd5e1; border-radius: 12px; font-size: 1rem; }
+
+       .media-controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 20px; }
+       .btn-tool { background: var(--verde); color: white; border: none; padding: 15px 5px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 0.8rem; transition: 0.3s; }
+       .btn-tool:hover { opacity: 0.9; transform: scale(1.05); }
+
+       .preview-area { margin-top: 20px; width: 100%; min-height: 200px; background: #000; border-radius: 15px; overflow: hidden; display: flex; align-items: center; justify-content: center; position: relative; }
+        video, img { width: 100%; height: auto; }
+        canvas { display: none; }
+
+       .btn-send { width: 100%; background: #25d366; color: white; padding: 20px; border: none; border-radius: 15px; font-weight: 800; font-size: 1.2rem; margin-top: 25px; cursor: pointer; display: none; }
+       .link-back { margin-top: 20px; text-decoration: none; color: var(--verde); font-weight: 700; }
+
+       .msg-aviso { display: none; background: #fef3c7; color: #92400e; padding: 15px; border-radius: 10px; border: 2px solid #f59e0b; margin-bottom: 20px; font-weight: 700; text-align: center; }
+       .paciente-info { background: var(--verde-claro); padding: 15px; border-radius: 12px; margin-bottom: 20px; display: none; }
+       .paciente-info p { margin: 5px 0; font-size: 0.95rem; }
+    </style>
+</head>
+<body>
+
+    <button id="btn-voltar" onclick="voltar()">← Voltar</button>
+
+    <div class="container">
+        <h1>Viana <span>LIVE</span></h1>
+
+        <div id="aviso" class="msg-aviso"></div>
+
+        <div class="input-group">
+            <label>Nome Completo</label>
+            <input type="text" id="user-nome" placeholder="Seu nome">
+        </div>
+        <div class="input-group">
+            <label>Telefone</label>
+            <input type="tel" id="user-tel" placeholder="Ex: 244...">
+        </div>
+        <div class="input-group">
+            <label>PIN de 4 dígitos</label>
+            <input type="password" id="user-pin" placeholder="Crie um PIN se for novo" maxlength="4">
+        </div>
+
+        <div id="paciente-info" class="paciente-info"></div>
+
+        <p style="text-align: center; font-weight: 600;">O que deseja enviar agora?</p>
+
+        <div class="media-controls">
+            <button class="btn-tool" onclick="startCamera('photo')">TIRAR FOTO</button>
+            <button class="btn-tool" onclick="startCamera('video')">GRAVAR VÍDEO</button>
+            <button class="btn-tool" onclick="startAudio()">ENVIAR ÁUDIO</button>
+        </div>
+
+        <div class="preview-area" id="preview-area">
+            <p id="msg-camera" style="color: white;">Câmera desligada</p>
+            <video id="live-video" autoplay muted playsinline style="display:none;"></video>
+            <img id="live-photo" style="display:none;">
+            <audio id="live-audio" controls style="display:none;"></audio>
+        </div>
+
+        <div id="controls-rec" style="display:none; gap:10px; margin-top:10px;">
+            <button class="btn-tool" style="background:red;" id="btn-rec-start">GRAVAR</button>
+            <button class="btn-tool" style="background:black;" id="btn-rec-stop">PARAR</button>
+            <small id="timer" style="color:white; align-self:center;">0s</small>
+        </div>
+
+        <button id="btn-save" class="btn-send" onclick="salvarMidia()">ENVIAR PARA O MÉDICO</button>
+
+        <center><a href="file:///C:/progeito/consulta.html" class="link-back">Marcar consulta</a></center>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('viana_final_db')) || [];
+        let stream;
+        let mediaRecorder;
+        let chunks = [];
+        let midiaParaSalvar = { tipo: '', data: '' };
+        let pacienteAtual = null;
+        let timerInterval;
+        let segundos = 0;
+
+        function voltar() {
+            window.history.back();
+        }
+
+        function mostrarAviso(msg) {
+            document.getElementById('aviso').textContent = msg;
+            document.getElementById('aviso').style.display = 'block';
+            setTimeout(() => document.getElementById('aviso').style.display = 'none', 4000);
+        }
+
+        function verificarPaciente() {
+            const nome = document.getElementById('user-nome').value.trim();
+            const tel = document.getElementById('user-tel').value.trim();
+            const pin = document.getElementById('user-pin').value.trim();
+
+            if(!nome ||!tel) return;
+
+            pacienteAtual = db.find(c => c.nome.toLowerCase() === nome.toLowerCase() && c.tel === tel);
+
+            if(pacienteAtual) {
+                document.getElementById('paciente-info').innerHTML = `
+                    <p><strong>Paciente:</strong> ${pacienteAtual.nome}</p>
+                    <p><strong>Consulta:</strong> ${pacienteAtual.data}</p>
+                    ${pacienteAtual.descricao? `<p><strong>Descrição:</strong> ${pacienteAtual.descricao}</p>` : ''}
+                `;
+                document.getElementById('paciente-info').style.display = 'block';
+            } else {
+                document.getElementById('paciente-info').style.display = 'none';
+            }
+        }
+
+        document.getElementById('user-nome').addEventListener('blur', verificarPaciente);
+        document.getElementById('user-tel').addEventListener('blur', verificarPaciente);
+
+        async function startCamera(modo) {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                const video = document.getElementById('live-video');
+                video.srcObject = stream;
+                video.style.display = 'block';
+                document.getElementById('msg-camera').style.display = 'none';
+                document.getElementById('live-photo').style.display = 'none';
+                document.getElementById('live-audio').style.display = 'none';
+
+                if(modo === 'photo') {
+                    setTimeout(() => {
+                        const canvas = document.getElementById('canvas');
+                        canvas.width = video.videoWidth;
+                        canvas.height = video.videoHeight;
+                        canvas.getContext('2d').drawImage(video, 0, 0);
+                        midiaParaSalvar.data = canvas.toDataURL('image/png');
+                        midiaParaSalvar.tipo = 'foto';
+
+                        document.getElementById('live-photo').src = midiaParaSalvar.data;
+                        document.getElementById('live-photo').style.display = 'block';
+                        video.style.display = 'none';
+                        fecharStream();
+                        mostrarBotaoSalvar();
+                    }, 2000);
+                } else {
+                    document.getElementById('controls-rec').style.display = 'flex';
+                    iniciarTimer();
+                    mediaRecorder = new MediaRecorder(stream);
+                    chunks = [];
+                    mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
+                    mediaRecorder.onstop = () => {
+                        pararTimer();
+                        const blob = new Blob(chunks, { type: 'video/webm' });
+                        if(blob.size > 3 * 1024 * 1024) {
+                            mostrarAviso('Vídeo muito longo! Máximo 10 segundos');
+                            return;
+                        }
+                        const reader = new FileReader();
+                        reader.readAsDataURL(blob);
+                        reader.onloadend = () => {
+                            midiaParaSalvar.data = reader.result;
+                            midiaParaSalvar.tipo = 'video';
+                            mostrarBotaoSalvar();
+                        };
+                    };
+                    setTimeout(() => {
+                        if(mediaRecorder.state === 'recording') pararGravacao();
+                    }, 10000);
+                }
+            } catch(err) {
+                mostrarAviso('Erro ao acessar câmera. Verifique as permissões.');
+            }
+        }
+
+        async function startAudio() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                document.getElementById('msg-camera').innerText = "Gravando Áudio...";
+                document.getElementById('controls-rec').style.display = 'flex';
+                iniciarTimer();
+
+                chunks = [];
+                mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
+                mediaRecorder.onstop = () => {
+                    pararTimer();
+                    const blob = new Blob(chunks, { type: 'audio/webm' });
+                    const reader = new FileReader();
+                    reader.readAsDataURL(blob);
+                    reader.onloadend = () => {
+                        midiaParaSalvar.data = reader.result;
+                        midiaParaSalvar.tipo = 'audio';
+                        document.getElementById('live-audio').src = midiaParaSalvar.data;
+                        document.getElementById('live-audio').style.display = 'block';
+                        mostrarBotaoSalvar();
+                    };
+                };
+                mediaRecorder.start();
+                setTimeout(() => {
+                    if(mediaRecorder.state === 'recording') pararGravacao();
+                }, 10000);
+            } catch(err) {
+                mostrarAviso('Erro ao acessar microfone. Verifique as permissões.');
+            }
+        }
+
+        function iniciarTimer() {
+            segundos = 0;
+            document.getElementById('timer').textContent = '0s';
+            timerInterval = setInterval(() => {
+                segundos++;
+                document.getElementById('timer').textContent = segundos + 's';
+                if(segundos >= 10) pararGravacao();
+            }, 1000);
+        }
+
+        function pararTimer() {
+            clearInterval(timerInterval);
+            segundos = 0;
+        }
+
+        document.getElementById('btn-rec-start').onclick = () => {
+            if(mediaRecorder && mediaRecorder.state!== 'recording') {
+                chunks = [];
+                mediaRecorder.start();
+            }
+        };
+        document.getElementById('btn-rec-stop').onclick = pararGravacao;
+
+        function pararGravacao() {
+            if(mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+                fecharStream();
+            }
+        }
+
+        function fecharStream() {
+            if(stream) stream.getTracks().forEach(t => t.stop());
+            document.getElementById('controls-rec').style.display='none';
+            pararTimer();
+        }
+        function mostrarBotaoSalvar() { document.getElementById('btn-save').style.display = 'block'; }
+
+        function salvarMidia() {
+            const nome = document.getElementById('user-nome').value.trim();
+            const tel = document.getElementById('user-tel').value.trim();
+            const pin = document.getElementById('user-pin').value.trim();
+
+            if(!nome ||!tel ||!pin) {
+                mostrarAviso('Preencha Nome, Telefone e PIN');
+                return;
+            }
+
+            let index = db.findIndex(c => c.nome.toLowerCase() === nome.toLowerCase() && c.tel === tel);
+
+            if(index!== -1) {
+                // Paciente existe: adiciona na pasta dele
+                if(!db[index].arquivos_live) db[index].arquivos_live = [];
+                db[index].arquivos_live.push({
+                    data_envio: new Date().toLocaleString(),
+                    tipo: midiaParaSalvar.tipo,
+                    conteudo: midiaParaSalvar.data
+                });
+
+                try {
+                    localStorage.setItem('viana_final_db', JSON.stringify(db));
+                    alert("✓ " + midiaParaSalvar.tipo.toUpperCase() + " enviado para seu prontuário!");
+                    resetarFormulario();
+                } catch(e) {
+                    mostrarAviso('Espaço cheio! Não foi possível salvar.');
+                }
+            } else {
+                // Paciente não existe: cria pasta nova
+                const novoPaciente = {
+                    id: Date.now(),
+                    nome: nome,
+                    tel: tel,
+                    pass: pin,
+                    data: new Date().toISOString().split('T')[0],
+                    arquivos_live: [{
+                        data_envio: new Date().toLocaleString(),
+                        tipo: midiaParaSalvar.tipo,
+                        conteudo: midiaParaSalvar.data
+                    }]
+                };
+                db.push(novoPaciente);
+
+                try {
+                    localStorage.setItem('viana_final_db', JSON.stringify(db));
+                    alert("✓ Pasta criada! " + midiaParaSalvar.tipo.toUpperCase() + " salvo. Use seu telefone e PIN para acessar.");
+                    resetarFormulario();
+                } catch(e) {
+                    mostrarAviso('Espaço cheio! Não foi possível criar pasta.');
+                }
+            }
+        }
+
+        function resetarFormulario() {
+            midiaParaSalvar = { tipo: '', data: '' };
+            document.getElementById('live-video').style.display = 'none';
+            document.getElementById('live-photo').style.display = 'none';
+            document.getElementById('live-audio').style.display = 'none';
+            document.getElementById('msg-camera').style.display = 'block';
+            document.getElementById('msg-camera').textContent = 'Câmera desligada';
+            document.getElementById('btn-save').style.display = 'none';
+            // NÃO recarrega a página. Fica na mesma pasta
+        }
+    </script>
+</body>
+</html>

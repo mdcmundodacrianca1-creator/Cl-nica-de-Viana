@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico | Clínica Viana</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --verde-escuro: #1a4731;
+            --verde-principal: #2d6a4f;
+            --verde-claro: #dcfce7;
+            --branco: #ffffff;
+            --cinza-fundo: #f8fafc;
+            --texto: #1e293b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background: var(--cinza-fundo);
+            color: var(--texto);
+            line-height: 1.6;
+        }
+
+        /* Botão voltar */
+        #btn-voltar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: var(--verde-principal);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+       .hero {
+            background: linear-gradient(135deg, var(--verde-escuro), var(--verde-principal));
+            color: white;
+            text-align: center;
+            padding: 80px 20px 60px;
+        }
+       .hero h1 { font-size: 2.5rem; margin-bottom: 15px; }
+       .hero p { font-size: 1.2rem; opacity: 0.9; }
+
+       .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 50px 20px;
+        }
+
+       .card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            margin-bottom: 40px;
+            border-left: 5px solid var(--verde-principal);
+        }
+
+       .card h2 {
+            color: var(--verde-escuro);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+       .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+       .info-item {
+            background: var(--verde-claro);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+       .info-item h3 {
+            color: var(--verde-escuro);
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+       .info-item p {
+            color: #475569;
+            font-weight: 600;
+        }
+
+        /* Carrossel */
+       .carrossel-container {
+            position: relative;
+            overflow: hidden;
+            margin-top: 30px;
+        }
+       .carrossel {
+            display: flex;
+            gap: 20px;
+            transition: transform 0.4s ease;
+            padding: 10px 0;
+        }
+       .fundador-card {
+            min-width: 220px;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s;
+            text-align: center;
+        }
+       .fundador-card:hover {
+            transform: translateY(-8px);
+        }
+       .fundador-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+       .fundador-card h4 {
+            padding: 15px;
+            color: var(--verde-escuro);
+        }
+
+       .btn-carrossel {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--verde-principal);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.5rem;
+            z-index: 10;
+        }
+       .btn-prev { left: 0; }
+       .btn-next { right: 0; }
+
+        /* Modal fundador */
+       .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+       .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+       .modal-content img {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 20px;
+            border: 5px solid var(--verde-principal);
+        }
+       .modal-content h3 {
+            color: var(--verde-escuro);
+            margin-bottom: 15px;
+        }
+       .modal-content button {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: var(--verde-principal);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        /* Vídeo final */
+       .video-section {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            margin-top: 50px;
+            overflow: hidden;
+            border-radius: 20px;
+        }
+       .video-section video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+       .video-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 40px 20px;
+            background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+            color: white;
+            text-align: center;
+        }
+       .video-overlay h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        footer {
+            background: var(--verde-escuro);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+            margin-top: 50px;
+        }
+
+        @media(max-width: 768px){
+           .hero h1 { font-size: 1.8rem; }
+           .card { padding: 25px; }
+           .video-section { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <button id="btn-voltar" onclick="window.history.back()">← Voltar</button>
+
+    <section class="hero">
+        <h1>História da Clínica Viana</h1>
+        <p>12 anos cuidando da saúde de Angola com dedicação e excelência</p>
+    </section>
+
+    <div class="container">
+
+        <div class="card">
+            <h2>Sobre a Clínica</h2>
+            <p><strong>O que fazemos:</strong> A Clínica Viana oferece serviços de consulta geral, pediatria, ginecologia, laboratório de análises, farmácia, raio-X e urgências 24h. Nosso foco é atendimento humanizado e acessível para toda a comunidade de Viana e Luanda.</p>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <h3>12</h3>
+                    <p>Anos de Actividade</p>
+                </div>
+                <div class="info-item">
+                    <h3>47</h3>
+                    <p>Funcionários</p>
+                </div>
+                <div class="info-item">
+                    <h3>50k+</h3>
+                    <p>Pacientes Atendidos</p>
+                </div>
+                <div class="info-item">
+                    <h3>24h</h3>
+                    <p>Urgência Disponível</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Onde Estamos</h2>
+            <p><strong>Localização:</strong> Rua da Administração, Próximo ao Registo Civil, Município de Viana, Luanda - Angola.</p>
+            <p><strong>Contactos:</strong> +244 942 939 656 | contacto@clinicaviana.ao</p>
+            <p><strong>Horário:</strong> Segunda a Segunda, 24h/24h. Urgência 24h.</p>
+        </div>
+
+        <div class="card">
+            <h2>Como Foi Feita</h2>
+            <p>A clínica foi construída em 2014 com investimento 100% nacional. Iniciou com 3 consultórios e 7 funcionários. Em 2018 expandimos para o edifício atual de 3 andares, adicionando laboratório próprio e bloco cirúrgico. Toda a estrutura segue normas do Ministério da Saúde de Angola para segurança e biossegurança.</p>
+        </div>
+
+        <div class="card">
+            <h2>Fundação</h2>
+            <p><strong>Fundada por:</strong>Dr.Jacinto,Dr Maludy,Dr.Bernardo, Dr.Helena, Dr.Josimar, Dr. João Pedro e Dra. Isabel Santos</p>
+            <p><strong>Ano:</strong> 2014</p>
+            <p><strong>Porquê:</strong> A clínica nasceu da necessidade de levar cuidados médicos de qualidade para Viana, onde na época havia apenas 1 posto de saúde para mais de 400 mil habitantes. O objectivo sempre foi tratar cada paciente como família, com preço justo e respeito.</p>
+        </div>
+
+
+            <div class="carrossel-container">
+                <button class="btn-carrossel btn-prev" onclick="moverCarrossel(-1)">‹</button>
+
+               
+                </div>
+
+                <button class="btn-carrossel btn-next" onclick="moverCarrossel(1)">›</button>
+            </div>
+        </div>
+
+        
+                <h2>Clínica Viana</h2>
+                <p>Criando o futuro da saúde em Angola desde 2014</p>
+            </div>
+        </div>
+
+    </div>
+
+   
+        </div>
+    </div>
+
+    <footer>
+        <p> 2026 Clínica Viana - Todos os direitos reservados</p>
+        <p>Saúde com humanidade e excelência</p>
+    </footer>
+
+    <script>
+
+        let posicao = 0;
+        const carrossel = document.getElementById('carrossel');
+        const itemWidth = 240;
+
+        function moverCarrossel(direcao) {
+            const maxPos = -(fundadores.length - 3) * itemWidth;
+            posicao += direcao * itemWidth;
+
+            if(posicao > 0) posicao = 0;
+            if(posicao < maxPos) posicao = maxPos;
+
+            carrossel.style.transform = `translateX(${posicao}px)`;
+        }
+
+       
+        }
+
+        function fecharModal() {
+            document.getElementById('modal-fundador').style.display = 'none';
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(e) {
+            if(e.target.classList.contains('modal')) {
+                fecharModal();
+            }
+        }
+    </script>
+
+</body>
+</html>

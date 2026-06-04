@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica de Viana - Portal</title>
+    <style>
+        :root {
+            --verde-viana: #2e7d32;
+            --verde-claro: #f1f8e9;
+            --branco: #ffffff;
+            --sombra: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- LOADER --- */
+        #loader {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95);
+            z-index: 9999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .spinner {
+            width: 70px; height: 70px;
+            border: 8px solid #e2e8f0;
+            border-top: 8px solid var(--verde-viana);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- BOTÃO VOLTAR --- */
+        #btn-voltar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: var(--verde-viana);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        /* --- BARRA DE PESQUISA --- */
+        .search-container {
+            margin-top: 100px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+        }
+        .search-box {
+            width: 100%;
+            padding: 15px 20px;
+            border-radius: 30px;
+            border: 2px solid var(--verde-viana);
+            font-size: 1rem;
+            outline: none;
+            box-shadow: 0 4px 15px var(--sombra);
+        }
+        .search-results {
+            background: white;
+            margin-top: 10px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px var(--sombra);
+            max-height: 300px;
+            overflow-y: auto;
+            display: none;
+        }
+        .search-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+        .search-item:hover {
+            background: var(--verde-claro);
+        }
+        .search-item strong {
+            color: var(--verde-viana);
+        }
+
+        /* --- BARRA DE NAVEGAÇÃO NO TOPO --- */
+        .nav-container {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            z-index: 1000;
+            padding-top: 10px;
+        }
+        
+        .navigation {
+            position: relative;
+            width: 95%;
+            max-width: 500px;
+            height: 70px;
+            background: var(--branco);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 40px;
+            box-shadow: 0 10px 25px var(--sombra);
+        }
+
+        .navigation ul {
+            display: flex;
+            width: 100%;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+       
+        .navigation ul li {
+            position: relative;
+            flex: 1;
+            text-align: center;
+        }
+        
+        .navigation ul li a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--verde-viana);
+            transition: 0.3s;
+        }
+
+        .active-circle {
+            position: absolute;
+            top: 30px;
+            width: 65px;
+            height: 65px;
+            background: var(--branco);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 8px 15px var(--sombra);
+            border: 4px solid var(--verde-claro);
+            z-index: 2;
+        }
+
+        .icon { font-size: 1.5rem; }
+        .text { font-size: 0.6rem; font-weight: bold; text-transform: uppercase; margin-top: 2px; }
+
+        /* --- MENSAGEM DE BOAS-VINDAS --- */
+        .welcome-screen {
+            margin-top: 40px;
+            text-align: center;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-screen h1 {
+            color: var(--verde-viana);
+            font-size: 2.2rem;
+            margin-bottom: 5px;
+        }
+
+        .welcome-screen p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        /* --- INTERFACE DE CONTEÚDO (CARDS) --- */
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            width: 90%;
+            max-width: 800px;
+            margin-top: 40px;
+            padding-bottom: 40px;
+        }
+
+        .card {
+            background: var(--branco);
+            padding: 20px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 4px 10px var(--sombra);
+            transition: 0.3s;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--verde-viana);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .card-title {
+            font-weight: bold;
+            color: var(--verde-viana);
+            font-size: 0.9rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <p style="margin-top:20px; font-weight:700; color:var(--verde-viana);">Processando...</p>
+    </div>
+
+    <button id="btn-voltar" onclick="voltar()">← Voltar</button>
+
+    <div class="nav-container">
+        <div class="navigation">
+            <ul>
+                <li><a href="file:///C:/progeito/hist%C3%B3rico%20(1).html" onclick="processar()"><span class="icon">🏥</span><span class="text">Histórico</span></a></li>
+                <li><a href="file:///C:/progeito/servi%C3%A7os.html" onclick="processar()"><span class="icon">🚑</span><span class="text">Serviços</span></a></li>
+                
+                <li style="display: flex; justify-content: center;">
+                    <div class="active-circle">
+                        <a href="file:///C:/progeito/banco.html" style="color: var(--verde-viana);" onclick="processar()">
+                            <span class="icon">🏦</span><span class="text">Pagamento</span>
+                        </a>
+                    </div>
+                </li>
+
+                <li><a href="file:///C:/progeito/localiza%C3%A7%C3%A3o.html" onclick="processar()"><span class="icon">📈</span><span class="text">Localizaçao</span></a></li>
+                <li><a href="file:///C:/progeito/Defini%C3%A7%C3%B5es.html" onclick="processar()"><span class="icon">⚙️</span><span class="text">Definições</span></a></li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="search-container">
+        <input type="text" class="search-box" id="searchInput" placeholder="Pesquisar pacientes, consultas, serviços..." onkeyup="pesquisar()">
+        <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <div class="welcome-screen">
+        <h1>Bem-vindo à Clínica de Viana</h1>
+        <p>Excelência e humanismo ao seu dispor em Luanda.</p>
+    </div>
+
+    <div class="content-grid">
+        <div class="card" onclick="irPara('file:///C:/progeito/live.html')">
+            <span class="card-icon">👨‍📱</span>
+            <span class="card-title">live</span>
+        </div>
+        <div class="card" onclick="irPara('file:///C:/progeito/especialidades.html')">
+            <span class="card-icon">🧬</span>
+            <span class="card-title">Especialidades</span>
+        </div>
+        <div class="card" onclick="irPara('file:///C:/progeito/consulta.html')">
+            <span class="card-icon">🧑‍⚕️🩺</span>
+            <span class="card-title">consultas</span>
+        </div>
+        <div class="card" onclick="irPara('file:///C:/progeito/login.html')">
+            <span class="card-icon">📱</span>
+            <span class="card-title">Login</span>
+        </div>
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('viana_final_db')) || [];
+
+        function processar() {
+            document.getElementById('loader').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+            }, 1200);
+        }
+
+        function voltar() {
+            processar();
+            setTimeout(() => {
+                window.history.back();
+            }, 1200);
+        }
+
+        function irPara(link) {
+            processar();
+            setTimeout(() => {
+                window.location.href = link;
+            }, 1200);
+        }
+
+        function pesquisar() {
+            const termo = document.getElementById('searchInput').value.toLowerCase();
+            const resultsDiv = document.getElementById('searchResults');
+            
+            if(termo.length < 2) {
+                resultsDiv.style.display = 'none';
+                return;
+            }
+
+            const resultados = db.filter(p => 
+                p.nome.toLowerCase().includes(termo) || 
+                p.tel.includes(termo) ||
+                (p.descricao && p.descricao.toLowerCase().includes(termo))
+            );
+
+            if(resultados.length > 0) {
+                resultsDiv.innerHTML = resultados.map(p => `
+                    <div class="search-item">
+                        <strong>${p.nome}</strong><br>
+                        <small>Tel: ${p.tel} | Data: ${p.data}</small><br>
+                        ${p.descricao ? `<small>Motivo: ${p.descricao}</small>` : ''}
+                    </div>
+                `).join('');
+                resultsDiv.style.display = 'block';
+            } else {
+                resultsDiv.innerHTML = '<div class="search-item">Nenhum resultado encontrado</div>';
+                resultsDiv.style.display = 'block';
+            }
+        }
+
+        // Fecha resultados ao clicar fora
+        document.addEventListener('click', function(e) {
+            if(!e.target.closest('.search-container')) {
+                document.getElementById('searchResults').style.display = 'none';
+            }
+        });
+
+        window.onload = function() {
+            console.log("Portal da Clínica de Viana carregado com sucesso.");
+        };
+    </script>
+
+</body>
+</html>

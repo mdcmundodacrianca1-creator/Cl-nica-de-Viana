@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel - Clínica de Viana</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        /* --- BARRA DE NAVEGAÇÃO --- */
+        nav {
+            background: #0a2e2a;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            color: white;
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 8px 35px 8px 15px;
+            border-radius: 20px;
+            border: none;
+            outline: none;
+        }
+
+        .search-container i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #333;
+        }
+
+        .menu-options { position: relative; cursor: pointer; }
+        
+        .menu-options i { font-size: 24px; }
+
+        .dropdown {
+            position: absolute;
+            right: 0;
+            top: 40px;
+            background: white;
+            color: #333;
+            width: 150px;
+            border-radius: 8px;
+            display: none;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .dropdown a {
+            display: block;
+            padding: 12px;
+            text-decoration: none;
+            color: #333;
+            font-size: 14px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .menu-options:hover .dropdown { display: block; }
+
+        /* --- VÍDEO DE PUBLICIDADE NO FUNDO --- */
+        .hero {
+            position: relative;
+            height: 60vh;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+
+        .hero video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 46, 42, 0.6);
+            z-index: 0;
+        }
+
+        .hero-content { z-index: 1; }
+        .hero-content h1 { font-size: 3rem; margin-bottom: 10px; }
+
+        /* --- CARROSSEL DE IMAGENS --- */
+        .carousel-section {
+            padding: 40px 5%;
+            background: #f4f7f6;
+            text-align: center;
+        }
+
+        .carousel-container {
+            display: flex;
+            overflow-x: auto;
+            gap: 20px;
+            padding: 20px 0;
+            scroll-behavior: smooth;
+        }
+
+        .carousel-container::-webkit-scrollbar { display: none; }
+
+        .carousel-item {
+            min-width: 300px;
+            height: 200px;
+            background: #61b3a3;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* --- RODAPÉ (INFORMAÇÕES) --- */
+        footer {
+            background: #0a2e2a;
+            color: white;
+            padding: 40px 5%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+        }
+
+        .footer-box h3 { color: #61b3a3; margin-bottom: 15px; }
+        .footer-box p { font-size: 14px; line-height: 1.6; margin-bottom: 10px; }
+        .emergency { color: #ff4d4d; font-weight: bold; font-size: 1.2rem; }
+
+        @media (max-width: 600px) {
+            .hero-content h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <h2><div class="logo">Clinica de Viana</div></h2>
+        
+        
+
+        <div class="menu-options">
+            <i class="fas fa-bars"></i>
+            <div class="dropdown">
+                <a href="#">Marca Consulta</a>
+                <a href="#">Especialidades</a>
+                <a href="index.html" style="color: red;">voltar</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <video autoplay muted loop>
+            <source src="c:\progeito\fotos\serviços.mp4" type="video/mp4">
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>Bemvindo</h1>
+            <h2>A Clínica de Viana de marcação de consulta online</h2>
+            <p>Saúde sustentável para todos, agora ao seu alcance.</p>
+        </div>
+    </div>
+
+    <div class="carousel-section">
+        <h2>Nossas Instalações</h2>
+        <div class="carousel-container">
+            <div class="carousel-item" style="background-image: url('C:/progeito/fotos/espera.jpeg');">Sala de Espera</div>
+            <div class="carousel-item" style="background-image: url('C:/projeito/fotos/consultorio.jpg');">Consultório Moderno</div>
+            <div class="carousel-item" style="background-image: url('C:/projeito/fotos/bloco.jpeg');">Bloco Operatório</div>
+            <div class="carousel-item" style="background-image: url('C:/projeito/fotos/clinica.jpeg');">Análises Clínicas</div>
+        </div>
+    </div>
+
+    <footer>
+        
+        <div class="footer-box">
+            <h3>Emergência 24h</h3>
+            <p class="emergency"><i class="fas fa-phone-alt"></i> +244 942939656</p>
+            <p>Ligue em caso de urgência imediata.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

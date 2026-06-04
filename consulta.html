@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica Viana | TCC Informática de Gestão</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --verde-escuro: #1a4731;
+            --verde-principal: #2d6a4f;
+            --verde-suave: #f0fdf4;
+            --branco: #ffffff;
+            --borda: #cbd5e1;
+            --texto: #0f172a;
+            --vermelho: #be123c;
+            --azul: #2563eb;
+            --sidebar-width: 280px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #f8fafc; color: var(--texto); display: flex; min-height: 100vh; overflow-x: hidden; }
+
+        #loader {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.98); z-index: 9999; flex-direction: column; align-items: center; justify-content: center;
+        }
+      .spinner { width: 90px; height: 90px; border: 10px solid #e2e8f0; border-top: 10px solid var(--verde-principal); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        #btn-voltar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: var(--verde-principal);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+        #btn-voltar:hover { background: var(--verde-escuro); }
+
+       .sidebar { width: var(--sidebar-width); background: var(--branco); border-right: 3px solid var(--verde-principal); position: fixed; height: 100vh; padding: 40px 20px; z-index: 100; }
+      .logo { font-size: 1.8rem; font-weight: 800; color: var(--verde-escuro); margin-bottom: 50px; text-align: center; }
+      .sidebar-menu a { display: block; padding: 20px; color: var(--texto); text-decoration: none; font-size: 1.2rem; font-weight: 600; border-radius: 12px; margin-bottom: 10px; transition: 0.3s; cursor: pointer; }
+      .sidebar-menu a:hover,.active-link { background: var(--verde-suave); color: var(--verde-principal); border-left: 5px solid var(--verde-principal); }
+
+       .main-content { margin-left: var(--sidebar-width); width: 100%; padding: 60px; }
+        section { display: none; }
+        section.active { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+       .panel-card { background: var(--branco); padding: 45px; border-radius: 24px; border: 2px solid var(--borda); box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 35px; }
+        h1 { font-size: 2.5rem; color: var(--verde-escuro); margin-bottom: 30px; }
+
+      .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        label { display: block; font-size: 1.1rem; font-weight: 700; color: var(--verde-escuro); margin-bottom: 12px; }
+
+        input, select, textarea {
+            width: 100%; padding: 20px; border: 2px solid var(--borda); border-radius: 14px;
+            font-size: 1.1rem; background: #ffffff; color: #000; transition: 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+        textarea { resize: vertical; min-height: 80px; }
+        input:focus, textarea:focus { border-color: var(--verde-principal); outline: none; box-shadow: 0 0 0 4px var(--verde-suave); }
+
+      .btn { padding: 20px; font-size: 1.2rem; font-weight: 700; border-radius: 14px; cursor: pointer; border: none; transition: 0.3s; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; }
+      .btn-verde { background: var(--verde-principal); color: white; }
+      .btn-verde:hover { background: var(--verde-escuro); }
+      .btn-vermelho { background: var(--vermelho); color: white; }
+      .btn-azul { background: var(--azul); color: white; }
+      .btn-video { background: #3b82f6; color: white; margin-top: 10px; }
+      .btn-opcao { width: auto; padding: 15px 25px; margin: 5px; }
+
+       .video-box { margin-top: 20px; background: #000; border-radius: 15px; overflow: hidden; display: none; }
+        video { width: 100%; max-height: 300px; }
+      .foto-perfil { width: 65px; height: 65px; border-radius: 50%; object-fit: cover; border: 3px solid var(--verde-principal); }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 20px; text-align: left; border-bottom: 2px solid #f1f5f9; font-size: 1.1rem; }
+        th { background: var(--verde-suave); color: var(--verde-escuro); font-weight: 800; }
+
+      .msg-sucesso { display: none; background: #dcfce7; color: #166534; padding: 25px; border-radius: 15px; border: 2px solid #22c55e; margin-bottom: 30px; text-align: center; font-weight: 800; font-size: 1.3rem; }
+      .msg-aviso { display: none; background: #fef3c7; color: #92400e; padding: 25px; border-radius: 15px; border: 2px solid #f59e0b; margin-bottom: 30px; text-align: center; font-weight: 800; font-size: 1.2rem; }
+
+       .status-aceita { background: #dcfce7; color: #166534; padding: 15px; border-radius: 10px; border-left: 5px solid #22c55e; margin: 15px 0; font-weight: 700; }
+       .status-aguardo { background: #fef3c7; color: #92400e; padding: 15px; border-radius: 10px; border-left: 5px solid #f59e0b; margin: 15px 0; font-weight: 700; }
+       .badge { padding: 5px 12px; border-radius: 20px; font-size: 0.9rem; font-weight: 700; }
+       .badge-video { background: #dbeafe; color: #1e40af; }
+       .badge-presencial { background: #dcfce7; color: #166534; }
+       .badge-pendente { background: #fef3c7; color: #92400e; }
+    </style>
+</head>
+<body>
+
+    <button id="btn-voltar" onclick="voltar()">← Voltar</button>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <p style="margin-top:25px; font-weight:800; font-size:1.5rem; color:var(--verde-escuro);">Processando seus dados...</p>
+    </div>
+
+    <aside class="sidebar">
+        <div class="logo">CLÍNICA<br><span>VIANA</span></div>
+        <nav class="sidebar-menu">
+            <a onclick="navegar('paciente')" id="link-paciente" class="active-link">Agendar Consulta</a>
+            <a onclick="navegar('login-p')" id="link-login-p">Área do Paciente</a>
+            <a onclick="navegar('medico')" id="link-medico">Restrito</a>
+            <a onclick="navegar('admin')" id="link-admin">Restrito</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div id="sucesso" class="msg-sucesso">✓ Consulta Agendada com Sucesso na Clínica Viana!</div>
+        <div id="aviso" class="msg-aviso"></div>
+
+        <section id="paciente" class="active">
+            <h1>Marcar Nova Consulta</h1>
+            <div class="panel-card">
+                <form id="formAgendar">
+                    <div class="form-grid">
+                        <div class="form-group"><label>Nome Completo</label><input type="text" id="nome" required></div>
+                        <div class="form-group"><label>WhatsApp (Ex: 244...)</label><input type="tel" id="tel" required></div>
+                        <div class="form-group"><label>Data da Consulta</label><input type="date" id="data" required></div>
+                        <div class="form-group"><label>Hora da Consulta</label><input type="time" id="hora" required></div>
+                        <div class="form-group"><label>PIN/Palavra-passe</label><input type="password" id="pass" placeholder="4 dígitos para login" required></div>
+                        <div class="form-group"><label>Peso (kg)</label><input type="number" id="peso"></div>
+                        <div class="form-group"><label>Altura (cm)</label><input type="number" id="altura"></div>
+                        <div class="form-group">
+                            <label>Descrição da Consulta</label>
+                            <textarea id="descricao" placeholder="Descreva o motivo da consulta..." maxlength="500"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Sua Foto (Opcional)</label>
+                            <input type="file" id="foto" accept="image/*" onchange="processarFoto()">
+                        </div>
+                        <div class="form-group">
+                            <label>Relato em Vídeo (Opcional - máx 10s)</label>
+                            <button type="button" class="btn btn-video" onclick="ativarCamera()">Ativar Gravador</button>
+                        </div>
+                    </div>
+
+                    <div id="gravador-box" class="video-box">
+                        <video id="preview" autoplay muted playsinline></video>
+                        <div style="padding:15px; display:flex; gap:10px; justify-content:center;">
+                            <button type="button" id="btn-rec" class="btn btn-vermelho" style="width:auto;" onclick="startRec()">Gravar 10s</button>
+                            <button type="button" id="btn-stop" class="btn btn-verde" style="width:auto; display:none;" onclick="stopRec()">Parar</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-verde" style="margin-top:40px;">Finalizar Agendamento</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="login-p">
+            <div class="panel-card" style="max-width:500px; margin:0 auto;">
+                <h2 style="text-align:center; margin-bottom:30px;">Aceder Minha Consulta</h2>
+                <label>Seu Telefone</label><input type="tel" id="log-tel">
+                <label>Sua Palavra-passe</label><input type="password" id="log-pass">
+                <button class="btn btn-verde" onclick="entrarPaciente()">Ver Dados</button>
+            </div>
+            <div id="dash-paciente" style="display:none; margin-top:30px;">
+                <div class="panel-card" id="dados-paciente" style="text-align:center;"></div>
+            </div>
+        </section>
+
+        <section id="medico">
+            <div id="login-m" class="panel-card" style="max-width:500px; margin:0 auto;">
+                <h2 style="text-align:center;">Acesso Restrito: Médico</h2>
+                <p style="text-align:center; color:var(--verde-principal); font-weight:600; margin-bottom:20px;">PIN: 1234</p>
+                <input type="password" id="pin-m" placeholder="PIN Médico">
+                <button class="btn btn-verde" onclick="acessoM()">Entrar</button>
+            </div>
+            <div id="dash-m" style="display:none;">
+                <h1>Fila de Pacientes</h1>
+                <div class="panel-card" id="tabela-m"></div>
+            </div>
+        </section>
+
+        <section id="admin">
+            <div id="login-a" class="panel-card" style="max-width:500px; margin:0 auto;">
+                <h2 style="text-align:center;">Administração</h2>
+                <p style="text-align:center; color:var(--verde-principal); font-weight:600; margin-bottom:20px;">Senha: 0000</p>
+                <input type="password" id="pin-a" placeholder="Senha Master">
+                <button class="btn btn-verde" onclick="acessoA()">Entrar</button>
+            </div>
+            <div id="dash-a" style="display:none;">
+                <h1>Configurações do Sistema</h1>
+                <div class="panel-card">
+                    <label>WhatsApp Oficial do Médico</label>
+                    <input type="tel" id="conf-wpp" placeholder="Ex: 244942939656">
+                    <button class="btn btn-verde" onclick="salvarConfig()">Salvar Configuração</button>
+                </div>
+                <div class="panel-card">
+                    <label>Importar Backup de Consultas</label>
+                    <input type="file" id="import-backup" accept=".json" onchange="importarBackup(event)">
+                </div>
+                <div class="panel-card" id="tabela-a"></div>
+            </div>
+        </section>
+
+        <div id="modal-video" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:10000; flex-direction:column; align-items:center; justify-content:center;">
+            <video id="v-player" controls style="max-width:80%; border-radius:20px;"></video>
+            <button class="btn btn-vermelho" style="width:auto; margin-top:20px;" onclick="fecharV()">Fechar Relato</button>
+        </div>
+
+    </main>
+<script>
+        let db = JSON.parse(localStorage.getItem('viana_final_db')) || [];
+        let config = JSON.parse(localStorage.getItem('viana_final_cfg')) || { wpp: "" };
+        let tmpFoto = "";
+        let tmpVideo = "";
+        let mediaRec;
+        let chunks = [];
+        let mediaStream;
+
+        function navegar(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.sidebar-menu a').forEach(a => a.classList.remove('active-link'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById('link-'+id).classList.add('active-link');
+        }
+
+        function voltar() { window.history.back(); }
+
+        function mostrarAviso(msg) {
+            document.getElementById('aviso').textContent = msg;
+            document.getElementById('aviso').style.display = 'block';
+            setTimeout(() => document.getElementById('aviso').style.display = 'none', 4000);
+        }
+
+        function processarFoto() {
+            const file = document.getElementById('foto').files[0];
+            if(!file) { tmpFoto = ""; return; }
+            const reader = new FileReader();
+            reader.onloadend = () => { tmpFoto = reader.result; };
+            reader.readAsDataURL(file);
+        }
+
+        // CORREÇÃO: Vídeo comprimido pra caber no localStorage
+        async function ativarCamera() {
+            try {
+                document.getElementById('gravador-box').style.display = 'block';
+
+                // Resolução baixa + áudio mono pra comprimir
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 320, height: 240, frameRate: 15 },
+                    audio: { channelCount: 1, sampleRate: 22050 }
+                });
+
+                document.getElementById('preview').srcObject = mediaStream;
+
+                // Codec VP9 é mais leve. Se não suportar, usa VP8
+                let options = {
+                    mimeType: 'video/webm;codecs=vp9,opus',
+                    videoBitsPerSecond: 200000 // 200kbps = ~250KB em 10s
+                };
+                if(!MediaRecorder.isTypeSupported(options.mimeType)) {
+                    options = {
+                        mimeType: 'video/webm;codecs=vp8,opus',
+                        videoBitsPerSecond: 200000
+                    };
+                }
+
+                mediaRec = new MediaRecorder(mediaStream, options);
+                chunks = [];
+
+                mediaRec.ondataavailable = (e) => {
+                    if(e.data.size > 0) chunks.push(e.data);
+                };
+
+                mediaRec.onstop = () => {
+                    const blob = new Blob(chunks, { type: 'video/webm' });
+                    console.log("Vídeo gravado:", (blob.size/1024).toFixed(0), "KB");
+
+                    // Limite de 600KB pra garantir que cabe no localStorage
+                    if(blob.size > 600 * 1024) {
+                        mostrarAviso('Vídeo muito pesado! Grava de novo mais perto do microfone e com menos movimento.');
+                        tmpVideo = "";
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.readAsDataURL(blob);
+                    reader.onloadend = () => {
+                        tmpVideo = reader.result;
+                        mostrarAviso('✓ Vídeo gravado com sucesso!');
+                    };
+                };
+            } catch(err) {
+                console.error(err);
+                mostrarAviso('Erro ao acessar câmera/microfone. Dê permissão no navegador.');
+            }
+        }
+
+        function startRec() {
+            chunks = [];
+            mediaRec.start(100);
+            document.getElementById('btn-rec').style.display = 'none';
+            document.getElementById('btn-stop').style.display = 'block';
+            setTimeout(() => {
+                if(mediaRec && mediaRec.state === 'recording') stopRec();
+            }, 10000);
+        }
+
+        function stopRec() {
+            if(mediaRec) mediaRec.stop();
+            if(mediaStream) mediaStream.getTracks().forEach(track => track.stop());
+            document.getElementById('btn-stop').style.display = 'none';
+            document.getElementById('btn-rec').innerText = "Gravar Novamente";
+            document.getElementById('btn-rec').style.display = 'block';
+        }
+
+        document.getElementById('formAgendar').addEventListener('submit', function(e) {
+            e.preventDefault();
+            document.getElementById('loader').style.display = 'flex';
+
+            setTimeout(() => {
+                const consulta = {
+                    id: Date.now(),
+                    nome: document.getElementById('nome').value,
+                    tel: document.getElementById('tel').value,
+                    pass: document.getElementById('pass').value,
+                    data: document.getElementById('data').value,
+                    hora: document.getElementById('hora').value,
+                    peso: document.getElementById('peso').value,
+                    altura: document.getElementById('altura').value,
+                    descricao: document.getElementById('descricao').value,
+                    foto: tmpFoto,
+                    video: tmpVideo,
+                    status: "aguardando",
+                    dataAceite: "",
+                    tipoConsulta: "",
+                    notificadoMedico: false
+                };
+
+                try {
+                    db.push(consulta);
+                    localStorage.setItem('viana_final_db', JSON.stringify(db));
+                    finalizarSucesso();
+                } catch(e) {
+                    console.error("Erro localStorage:", e);
+                    document.getElementById('loader').style.display = 'none';
+                    salvarBackupArquivo(consulta);
+                }
+            }, 1500);
+        });
+
+        function finalizarSucesso() {
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('sucesso').style.display = 'block';
+            document.getElementById('formAgendar').reset();
+            tmpFoto = "";
+            tmpVideo = "";
+            document.getElementById('gravador-box').style.display = 'none';
+            window.scrollTo(0,0);
+            setTimeout(() => location.reload(), 3000);
+        }
+
+        function salvarBackupArquivo(consulta) {
+            let backup = JSON.parse(localStorage.getItem('viana_backup') || '[]');
+            backup.push(consulta);
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'backup_consultas.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            mostrarAviso('Espaço cheio! Backup salvo como backup_consultas.json. Importe em Administração.');
+        }
+
+        function importarBackup(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    db = JSON.parse(e.target.result);
+                    localStorage.setItem('viana_final_db', JSON.stringify(db));
+                    renderA();
+                    alert('Backup importado com sucesso!');
+                } catch {
+                    alert('Arquivo inválido!');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function entrarPaciente() {
+            const tel = document.getElementById('log-tel').value;
+            const pass = document.getElementById('log-pass').value;
+            const c = db.find(x => x.tel === tel && x.pass === pass);
+            if(c) {
+                document.getElementById('dash-paciente').style.display = 'block';
+                let html = `
+                    ${c.foto? `<img src="${c.foto}" class="foto-perfil" style="width:150px; height:150px; margin-bottom:20px;">` : ''}
+                    <h2>Olá, ${c.nome}</h2>
+                    <p>Sua consulta: <b>${c.data} às ${c.hora}</b></p>
+                    ${c.descricao? `<p style="margin-top:15px;"><b>Descrição:</b> ${c.descricao}</p>` : ''}
+                    ${c.video? `<button class="btn-video" style="width:auto; margin:15px auto;" onclick="verV('${c.video}')">▶ Ver Meu Relato em Vídeo</button>` : ''}
+                `;
+
+                if(c.status === "aceita") {
+                    html += `
+                        <div class="status-aceita">
+                            ✓ Consulta aceita pelo médico às ${c.dataAceite}<br>
+                            Agora escolha o tipo de atendimento:
+                        </div>
+                        <div style="margin:20px 0;">
+                            <button class="btn btn-verde btn-opcao" onclick="confirmarTipo(${c.id}, 'presencial')">🏥 Presencial</button>
+                            <button class="btn btn-azul btn-opcao" onclick="confirmarTipo(${c.id}, 'video')">📹 Vídeo-Chamada</button>
+                        </div>
+                    `;
+                } else if(c.status === "confirmado") {
+                    let badge = c.tipoConsulta === "video"?
+                        `<span class="badge badge-video">📹 Vídeo-Chamada</span>` :
+                        `<span class="badge badge-presencial">🏥 Presencial</span>`;
+
+                    html += `
+                        <div class="status-aceita">
+                            ✓ Consulta Confirmada! ${badge}<br>
+                            ${c.tipoConsulta === "video"? "No dia/hora clique abaixo pra chamar" : "Compareça à clínica no horário marcado"}
+                        </div>
+                        ${c.tipoConsulta === "video"?
+                            `<button class="btn btn-azul" onclick="iniciarVideo('${config.wpp}')">Iniciar Vídeo-Chamada Agora</button>` : ''}
+                    `;
+                } else {
+                    html += `<div class="status-aguardo">⏳ Aguardando aceitação do médico...</div>`;
+                }
+
+                html += `<button class="btn btn-vermelho" style="width:auto; margin: 20px auto;" onclick="remover(${c.id})">Cancelar Consulta</button>`;
+                document.getElementById('dados-paciente').innerHTML = html;
+            } else { alert("Dados incorretos!"); }
+        }
+
+        function confirmarTipo(id, tipo) {
+            const idx = db.findIndex(x => x.id === id);
+            if(idx > -1) {
+                db[idx].status = "confirmado";
+                db[idx].tipoConsulta = tipo;
+                db[idx].notificadoMedico = false;
+                localStorage.setItem('viana_final_db', JSON.stringify(db));
+                alert(`Consulta confirmada como ${tipo === "video"? "Vídeo-Chamada" : "Presencial"}!`);
+                entrarPaciente();
+            }
+        }
+
+        function acessoM() {
+            if(document.getElementById('pin-m').value === "1234") {
+                document.getElementById('login-m').style.display='none';
+                document.getElementById('dash-m').style.display='block';
+                renderM();
+            }
+        }
+
+        function acessoA() {
+            if(document.getElementById('pin-a').value === "0000") {
+                document.getElementById('login-a').style.display='none';
+                document.getElementById('dash-a').style.display='block';
+                document.getElementById('conf-wpp').value = config.wpp;
+                renderA();
+            }
+        }
+
+        function salvarConfig() {
+            config.wpp = document.getElementById('conf-wpp').value;
+            localStorage.setItem('viana_final_cfg', JSON.stringify(config));
+            alert("WhatsApp do médico configurado!");
+        }
+
+        function renderM() {
+            let h = `<table><tr><th>Foto</th><th>Paciente</th><th>Data/Hora</th><th>Descrição</th><th>Status</th><th>Ações</th></tr>`;
+            db.forEach(c => {
+                let statusBadge = `<span class="badge badge-pendente">Aguardando</span>`;
+                if(c.status === "aceita") statusBadge = `<span class="badge badge-video">Aguardando escolha</span>`;
+                if(c.status === "confirmado") {
+                    statusBadge = c.tipoConsulta === "video"?
+                        `<span class="badge badge-video">📹 Vídeo</span>` :
+                        `<span class="badge badge-presencial">🏥 Presencial</span>`;
+                }
+
+                let acaoMedico = "";
+                if(c.status === "aguardando") {
+                    acaoMedico = `<button class="btn btn-verde" style="padding:10px;" onclick="aceitarConsulta(${c.id})">Aceitar Consulta</button>`;
+                } else if(c.status === "aceita") {
+                    acaoMedico = `<span style="color:#92400e;">Aguardando paciente escolher tipo...</span>`;
+                } else if(c.status === "confirmado") {
+                    if(!c.notificadoMedico) {
+                        mostrarAviso(`Paciente ${c.nome} escolheu: ${c.tipoConsulta === "video"? "Vídeo-Chamada" : "Presencial"}`);
+                        c.notificadoMedico = true;
+                        localStorage.setItem('viana_final_db', JSON.stringify(db));
+                    }
+                    acaoMedico = c.tipoConsulta === "video"?
+                        `<button class="btn btn-azul" style="padding:10px;" onclick="iniciarVideo('${c.tel}')">Iniciar Video-Chamada</button>` :
+                        `<span style="color:var(--verde-principal); font-weight:700;">Confirmado - Presencial</span>`;
+                }
+
+                h += `<tr>
+                    <td>${c.foto? `<img src="${c.foto}" class="foto-perfil">` : '-'}</td>
+                    <td><b>${c.nome}</b><br>${c.tel}</td>
+                    <td>${c.data}<br>${c.hora}</td>
+                    <td>${c.descricao || '-'}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        ${acaoMedico}
+                        ${c.video? `<button class="btn-video" style="padding:10px; margin-top:5px;" onclick="verV('${c.video}')">▶ Ver Relato</button>` : ''}
+                        <button class="btn btn-vermelho" style="padding:10px; margin-top:5px;" onclick="remover(${c.id})">Recusar</button>
+                    </td>
+                </tr>`;
+            });
+            document.getElementById('tabela-m').innerHTML = h + "</table>";
+        }
+
+        function renderA() {
+            let h = `<table><tr><th>Nome</th><th>Data/Hora</th><th>Tipo</th><th>Status</th><th>Ação</th></tr>`;
+            db.forEach(c => {
+                let tipo = c.tipoConsulta === "video"? "📹 Vídeo" : c.tipoConsulta === "presencial"? "🏥 Presencial" : "-";
+                h += `<tr>
+                    <td>${c.nome}</td>
+                    <td>${c.data} ${c.hora}</td>
+                    <td>${tipo}</td>
+                    <td>${c.status}</td>
+                    <td><button onclick="remover(${c.id})">Eliminar</button></td>
+                </tr>`;
+            });
+            document.getElementById('tabela-a').innerHTML = h + "</table>";
+        }
+
+        function aceitarConsulta(id) {
+            const idx = db.findIndex(x => x.id === id);
+            if(idx > -1) {
+                const agora = new Date();
+                const hora = agora.toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'});
+                db[idx].status = "aceita";
+                db[idx].dataAceite = hora;
+                localStorage.setItem('viana_final_db', JSON.stringify(db));
+                alert(`Consulta aceita às ${hora}. Paciente será notificado no portal.`);
+                renderM();
+            }
+        }
+
+        function iniciarVideo(tel) {
+            if(!tel) tel = config.wpp;
+            if(tel) {
+                window.open(`https://wa.me/${tel}`, '_blank');
+            } else {
+                alert("Configure o WhatsApp do médico nas Configurações");
+            }
+        }
+
+        function remover(id) {
+            if(confirm("Deseja cancelar/eliminar este registro?")) {
+                db = db.filter(x => x.id!= id);
+                localStorage.setItem('viana_final_db', JSON.stringify(db));
+                location.reload();
+            }
+        }
+
+        function verV(src) {
+            document.getElementById('modal-video').style.display='flex';
+            document.getElementById('v-player').src = src;
+        }
+        function fecharV() {
+            document.getElementById('modal-video').style.display='none';
+            document.getElementById('v-player').pause();
+            document.getElementById('v-player').src = "";
+        }
+
+        document.getElementById('data').min = new Date().toISOString().split('T')[0];
+    </script>
+        
+           
+</body>
+</html>

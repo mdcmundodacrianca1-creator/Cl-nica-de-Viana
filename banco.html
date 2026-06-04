@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout Inteligente | Clínica Viana</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        :root {
+            --azul-mcx: #2d6a4f;
+            --verde-viana: #2d6a4f;
+            --laranja: #ff6600;
+            --cinza: #64748b;
+            --bg: #f4f7fe;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); padding: 20px; color: #1e293b; }
+
+        /* Botão voltar */
+        #btn-voltar {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: var(--azul-mcx);
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        /* --- LOADER PROFISSIONAL --- */
+        #loader { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(255,255,255,0.98); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; 
+        }
+        .spinner { width: 50px; height: 50px; border: 5px solid #e2e8f0; border-top: 5px solid var(--azul-mcx); border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .app-container { max-width: 450px; margin: 0 auto; background: white; border-radius: 35px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.1); margin-top: 60px; }
+        
+        .header-app { background: var(--azul-mcx); color: white; padding: 30px; text-align: center; }
+        .step-bar { display: flex; justify-content: space-around; padding: 15px; background: #003875; font-size: 0.7rem; color: #a1c4fd; }
+        .step-active { color: white; font-weight: 800; border-bottom: 2px solid white; }
+
+        .body-app { padding: 25px; }
+        .resumo-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 20px; padding: 20px; margin-bottom: 20px; }
+        
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--cinza); margin-bottom: 5px; }
+        .input-group input, .input-group select { width: 100%; padding: 14px; border-radius: 12px; border: 2px solid #e2e8f0; outline: none; transition: 0.3s; }
+        .input-group input:focus { border-color: var(--azul-mcx); }
+
+        .metodo-item { 
+            display: flex; align-items: center; gap: 15px; padding: 15px; 
+            border: 2px solid #f1f5f9; border-radius: 15px; margin-bottom: 10px; cursor: pointer; transition: 0.3s;
+        }
+        .metodo-item:hover, .metodo-item.selected { border-color: var(--azul-mcx); background: #f0f7ff; }
+        .metodo-icon { width: 40px; height: 40px; background: #eee; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+
+        .btn-acao { width: 100%; padding: 18px; border: none; border-radius: 15px; font-weight: 800; font-size: 1rem; cursor: pointer; transition: 0.3s; }
+        .btn-proximo { background: var(--azul-mcx); color: white; }
+
+        #fatura-box { display: none; }
+        .fatura-final { border: 2px solid #eee; border-radius: 20px; padding: 25px; position: relative; }
+        .carimbo-pago { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-20deg); font-size: 4rem; font-weight: 900; color: rgba(34, 197, 94, 0.1); border: 10px solid; padding: 10px; pointer-events: none; }
+
+        /* QR Scanner */
+        #qr-reader { width: 100%; margin-top: 15px; display: none; }
+    </style>
+</head>
+<body>
+
+    <button id="btn-voltar" onclick="voltar()">← Voltar</button>
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <p id="loader-msg" style="margin-top:15px; font-weight:700;">Conectando à rede EMIS...</p>
+    </div>
+
+    <div class="app-container">
+        <div class="header-app">
+            <h3>CLÍNICA VIANA PAY</h3>
+            <p style="font-size: 0.8rem; opacity: 0.8;">Pagamento Seguro e Identificação</p>
+        </div>
+
+        <div class="step-bar">
+            <span id="st1" class="step-active">IDENTIFICAÇÃO</span>
+            <span id="st2">PATOLOGIA</span>
+            <span id="st3">PAGAMENTO</span>
+        </div>
+
+        <div class="body-app">
+            
+            <div id="etapa1">
+                <div class="resumo-card">
+                    <p style="font-size: 0.8rem; color: var(--cinza);">Valor da Consulta</p>
+                    <h2 id="total-remedios-txt" style="color: var(--verde-viana);">0,00 Kz</h2>
+                </div>
+                <div class="input-group">
+                    <label>TELEFONE REGISTADO NA CLÍNICA</label>
+                    <input type="tel" id="tel-cliente" placeholder="9XXXXXXXX" maxlength="9">
+                </div>
+                <button class="btn-acao btn-proximo" onclick="verificarBanco()">VERIFICAR CLIENTE</button>
+            </div>
+
+            <div id="etapa2" style="display:none;">
+                <h4>As patologia?</h4>
+                <div class="input-group" style="margin-top:15px;">
+                    <label>Especialidades / tratadas</label>
+                    <select id="local" onchange="calcularFrete()">
+                        <option value="0">Cosulta geral /4.000kz</option>
+                        <option value="1500">pediatria /2.000kz</option>
+                        <option value="3000">Pedologia /3.000kz</option>
+                        <option value="2500">Cardiologia /2.500kz</option>
+                        <option value="3000">Cirugia /10.000kz</option>
+                        <option value="2500">Obstrenacia /5.000kz</option>
+                        <option value="1500">Fisioterapia /8.000kz</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>JA FEZ A CONSULTA?</label>
+                    <input type="text" id="endereco" placeholder="Ex: Próximo à Administração">
+                </div>
+                <button class="btn-acao btn-proximo" onclick="irParaPagamento()">CONTINUAR PARA PAGAR</button>
+            </div>
+
+            <div id="etapa3" style="display:none;">
+                <div class="resumo-card">
+                    <p>Total Final a Pagar:</p>
+                    <h1 id="valor-final-txt" style="color: var(--azul-mcx);">0,00 Kz</h1>
+                </div>
+
+                <div class="metodo-item" onclick="selecionarMetodo('mcx', this)">
+                    <div class="metodo-icon" style="background:#ff6600; color:white;">EX</div>
+                    <div><strong>Multicaixa Express</strong><br><small>Notificação no telemóvel</small></div>
+                </div>
+
+                <div class="metodo-item" onclick="selecionarMetodo('ref', this)">
+                    <div class="metodo-icon" style="background:#004a99; color:white;">REF</div>
+                    <div><strong>Transferência</strong><br><small>9 dígitos + PIN</small></div>
+                </div>
+
+                <div class="metodo-item" onclick="selecionarMetodo('qr', this)">
+                    <div class="metodo-icon" style="background:#333; color:white;">QR</div>
+                    <div><strong>MCX QR Code</strong><br><small>Leitura rápida por câmera</small></div>
+                </div>
+
+                <div id="qr-reader"></div>
+
+                <div id="pin-box" style="display:none; margin-top:15px;">
+                    <div class="input-group">
+                        <label>PIN da Consulta</label>
+                        <input type="password" id="pin-cliente" placeholder="••••" maxlength="4">
+                    </div>
+                    <button class="btn-acao btn-proximo" onclick="validarPin()">CONFIRMAR PIN</button>
+                </div>
+
+                <button class="btn-acao btn-proximo" style="margin-top:10px;" onclick="confirmarPagamento()">PAGAR AGORA</button>
+            </div>
+
+            <div id="fatura-box">
+                <div class="fatura-final" id="print-area">
+                    <div class="carimbo-pago">PAGO</div>
+                    <center>
+                        <h2 style="color:var(--verde-viana)">CLÍNICA VIANA</h2>
+                        <small>Recibo Eletrónico de Pagamento</small>
+                    </center>
+                    <hr style="margin:15px 0; border: 1px dashed #eee;">
+                    <div id="dados-fatura-txt" style="font-size: 0.85rem; line-height: 1.6;"></div>
+                    <div id="itens-fatura" style="margin:15px 0;"></div>
+                    <div style="background:var(--verde-viana); color:white; padding:15px; border-radius:12px; text-align:center;">
+                        <p>TOTAL LIQUIDADO</p>
+                        <h2 id="total-fatura-txt">0 Kz</h2>
+                    </div>
+                </div>
+                <button class="btn-acao btn-proximo" style="margin-top:20px; background:#000;" onclick="baixarFatura()">📥 GUARDAR NO DISPOSITIVO</button>
+                <button class="btn-acao" style="margin-top:10px;" onclick="location.reload()">NOVA OPERAÇÃO</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('viana_final_db')) || [];
+        let totalFarmacia = parseFloat(localStorage.getItem('viana_total_farmacia')) || 0;
+        let paciente = null;
+        let frete = 0;
+        let totalGeral = 0;
+        let metodoSelecionado = '';
+        let qrScanner = null;
+
+        document.getElementById('total-remedios-txt').innerText = totalFarmacia.toLocaleString() + " Kz";
+
+        function voltar() {
+            processar();
+            setTimeout(() => window.history.back(), 1200);
+        }
+
+        function processar() {
+            document.getElementById('loader').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+            }, 1200);
+        }
+
+        function verificarBanco() {
+            const tel = document.getElementById('tel-cliente').value;
+            if(tel.length !== 9) {
+                alert('Digite 9 números do telefone');
+                return;
+            }
+            
+            processar();
+            
+            setTimeout(() => {
+                paciente = db.find(p => p.tel === tel);
+                
+                if(paciente) {
+                    alert("Paciente Identificado: " + paciente.nome + "\nTaxa de Consulta (15.000 Kz) incluída.");
+                } else {
+                    alert("Cliente Externo. Cobrando apenas itens da Farmácia.");
+                }
+
+                document.getElementById('etapa1').style.display = 'none';
+                document.getElementById('etapa2').style.display = 'block';
+                document.getElementById('st1').classList.remove('step-active');
+                document.getElementById('st2').classList.add('step-active');
+            }, 1500);
+        }
+
+        function calcularFrete() {
+            frete = parseFloat(document.getElementById('local').value);
+        }
+
+        function irParaPagamento() {
+            let taxaConsulta = paciente ? 15000 : 0;
+            totalGeral = totalFarmacia + frete + taxaConsulta;
+
+            document.getElementById('valor-final-txt').innerText = totalGeral.toLocaleString() + " Kz";
+            document.getElementById('etapa2').style.display = 'none';
+            document.getElementById('etapa3').style.display = 'block';
+            document.getElementById('st2').classList.remove('step-active');
+            document.getElementById('st3').classList.add('step-active');
+        }
+
+        function selecionarMetodo(m, el) {
+            metodoSelecionado = m;
+            document.querySelectorAll('.metodo-item').forEach(x => x.classList.remove('selected'));
+            el.classList.add('selected');
+
+            document.getElementById('qr-reader').style.display = 'none';
+            document.getElementById('pin-box').style.display = 'none';
+
+            if(m === 'qr') {
+                iniciarQR();
+            } else if(m === 'ref' || m === 'mcx') {
+                document.getElementById('pin-box').style.display = 'block';
+            }
+        }
+
+        function iniciarQR() {
+            document.getElementById('qr-reader').style.display = 'block';
+            qrScanner = new Html5Qrcode("qr-reader");
+            qrScanner.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: 250 },
+                (decodedText) => {
+                    alert('QR Lido: ' + decodedText);
+                    qrScanner.stop();
+                    document.getElementById('pin-box').style.display = 'block';
+                },
+                (errorMessage) => {}
+            ).catch(err => alert('Erro ao abrir câmera: ' + err));
+        }
+
+        function validarPin() {
+            const pin = document.getElementById('pin-cliente').value;
+            const tel = document.getElementById('tel-cliente').value;
+
+            if(!paciente) {
+                alert('Paciente não identificado');
+                return;
+            }
+
+            if(paciente.pass !== pin) {
+                alert('PIN incorreto! Use o PIN da sua consulta.');
+                return;
+            }
+
+            if(metodoSelecionado === 'ref' && tel.length !== 9) {
+                alert('Digite 9 números para transferência');
+                return;
+            }
+
+            processar();
+            setTimeout(() => {
+                confirmarPagamentoFinal();
+            }, 1200);
+        }
+
+        function confirmarPagamento() {
+            if(!metodoSelecionado) {
+                alert('Selecione um método de pagamento');
+                return;
+            }
+
+            if(metodoSelecionado === 'qr' || metodoSelecionado === 'ref' || metodoSelecionado === 'mcx') {
+                if(document.getElementById('pin-box').style.display === 'block') {
+                    validarPin();
+                    return;
+                }
+            }
+
+            processar();
+            setTimeout(() => {
+                confirmarPagamentoFinal();
+            }, 3000);
+        }
+
+        function confirmarPagamentoFinal() {
+            document.getElementById('etapa3').style.display = 'none';
+            document.getElementById('fatura-box').style.display = 'block';
+
+            const agora = new Date();
+            document.getElementById('dados-fatura-txt').innerHTML = `
+                <b>Utente:</b> ${paciente ? paciente.nome : 'Consumidor Final'}<br>
+                <b>Telefone:</b> ${document.getElementById('tel-cliente').value}<br>
+                <b>Método:</b> ${metodoSelecionado.toUpperCase()}<br>
+                <b>Data:</b> ${agora.toLocaleString()}<br>
+                <b>Ref:</b> MCX-${agora.getTime()}
+            `;
+
+            let itensHTML = "";
+            if(totalFarmacia > 0) itensHTML += `<p>Remédios: ${totalFarmacia.toLocaleString()} Kz</p>`;
+            if(paciente) itensHTML += `<p>Consulta: 15.000 Kz</p>`;
+            if(frete > 0) itensHTML += `<p>Entrega: ${frete.toLocaleString()} Kz</p>`;
+            document.getElementById('itens-fatura').innerHTML = itensHTML;
+            document.getElementById('total-fatura-txt').innerText = totalGeral.toLocaleString() + " Kz";
+
+            localStorage.removeItem('viana_total_farmacia');
+        }
+
+        function baixarFatura() {
+            processar();
+            setTimeout(() => {
+                html2canvas(document.querySelector("#print-area")).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = 'Comprovativo_Viana.png';
+                    link.href = canvas.toDataURL();
+                    link.click();
+                });
+            }, 1200);
+        }
+    </script>
+</body>
+</html>
